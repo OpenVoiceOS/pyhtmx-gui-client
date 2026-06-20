@@ -53,6 +53,9 @@ dependencies = [
 [project.optional-dependencies]
 test = [
     "pytest",
+    # FastAPI's TestClient (Starlette) drives the ASGI app in-process so the
+    # end-to-end suite never binds a real TCP port; httpx is its transport.
+    "httpx",
 ]
 
 [project.scripts]
