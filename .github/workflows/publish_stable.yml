@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     types: [closed]
-    branches: [master, main]
+    branches: [master]
 
 jobs:
   publish_stable:
@@ -12,6 +12,6 @@ jobs:
     uses: OpenVoiceOS/gh-automations/.github/workflows/publish-stable.yml@dev
     secrets: inherit
     with:
-      version_file: 'version.py'
+      version_file: 'src/pyhtmx_gui/version.py'
       publish_pypi: true
       notify_matrix: true

@@ -11,4 +11,4 @@ jobs:
     secrets: inherit
     with:
       package_name: 'pyhtmx_gui'
-      version_file: 'version.py'
+      version_file: 'src/pyhtmx_gui/version.py'
