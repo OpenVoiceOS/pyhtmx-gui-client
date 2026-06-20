@@ -35,7 +35,7 @@ from typing import Any, Dict, Optional
 
 from ovos_plugin_manager.templates.gui import AbstractGUIPlugin
 
-from .gui_manager import GUIManager
+from .gui_manager import GUIManager  # noqa: F401  (used in type annotation)
 from .logger import logger
 
 # Session-data keys never forwarded to rendered pages
@@ -66,7 +66,27 @@ class PyHTMXGUIPlugin(AbstractGUIPlugin):
         self._active_namespace: Dict[str, Optional[str]] = {}
         self._server_thread: Optional[Thread] = None
 
-        self._gui_manager: GUIManager = GUIManager()
+        # Import the FastAPI app on the *main* thread (in __init__) rather than
+        # inside the server thread. This is deliberate:
+        #
+        #   * ``app`` installs a ``signal(SIGINT, ...)`` handler at import time,
+        #     which only works on the main thread; importing here avoids a
+        #     ``ValueError`` in a worker thread.
+        #   * importing ``app`` imports ``gui_client``, constructing the module
+        #     singleton ``global_client`` (and its :class:`GUIManager`) exactly
+        #     once.
+        #   * the renderer binds to whichever ``GUIManager`` is constructed
+        #     *last* (``GUIManager.renderer`` is a shared class attribute), and
+        #     the app's HTTP routes drive ``global_client._gui_manager``.
+        #
+        # Reusing ``global_client._gui_manager`` means the plugin, the renderer
+        # and the running app all drive a single manager -- no
+        # last-constructor-wins race, and no re-binding gymnastics.
+        from . import app as app_module
+        from .gui_client import global_client
+
+        self._app_module = app_module
+        self._gui_manager: GUIManager = global_client._gui_manager
 
         self._start_server()
         logger.info("PyHTMXGUIPlugin ready")
@@ -76,14 +96,16 @@ class PyHTMXGUIPlugin(AbstractGUIPlugin):
     # ------------------------------------------------------------------
 
     def _start_server(self) -> None:
-        """Start the FastAPI/SSE app in a background daemon thread.
+        """Run the (already-imported) FastAPI/SSE app in a daemon thread.
 
-        Imported lazily so that constructing the plugin under test (with this
-        method patched out) never binds a real port or opens sockets.
+        Only uvicorn runs off the main thread; the import (with its
+        main-thread-only signal handler and ``global_client`` construction)
+        already happened in :meth:`__init__`. Tests patch this method out to
+        avoid binding a real port -- they still share
+        ``global_client._gui_manager`` because the app was imported above.
         """
         def _run() -> None:
-            from . import app as app_module
-            app_module.run(host=self._host, port=self._port)
+            self._app_module.run(host=self._host, port=self._port)
 
         self._server_thread = Thread(target=_run, daemon=True)
         self._server_thread.start()

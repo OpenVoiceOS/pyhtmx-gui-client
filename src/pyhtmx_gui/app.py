@@ -28,12 +28,8 @@ ASSETS_DIR: str = os.path.join(APP_DIR, "assets")
 CACHE_DIR: str = os.path.abspath(os.path.expanduser(config_data["cache-dir"]))
 
 
-# Ensure cache directory is accessible
-if not os.path.exists(CACHE_DIR):
-    raise FileNotFoundError(
-        f"Cache directory does not exist: {CACHE_DIR}."
-        " Please set the 'cache-dir' correctly in the config file."
-    )
+# Ensure cache directory is accessible (create it if missing)
+os.makedirs(CACHE_DIR, exist_ok=True)
 
 
 @asynccontextmanager
