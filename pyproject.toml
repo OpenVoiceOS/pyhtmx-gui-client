@@ -17,24 +17,28 @@ pyhtmx_gui = [
   "config/*.toml"
 ]
 
+[tool.setuptools.dynamic]
+version = {attr = "pyhtmx_gui.version.__version__"}
+
 [project]
-name = "ovos-pyhtmx-gui-client"
-version = "0.0.1"
+name = "ovos-gui-plugin-pyhtmx"
+dynamic = ["version"]
 authors = [
   { name="Flávio De Melo", email="flavio.eler@gmail.com" },
   { name="Timon van Hasselt", email="timonvanhasselt@visio.org" },
 ]
-description = "A GUI client for OpenVoiceOS based on PyHTMX"
+description = "PyHTMX-based GUI adapter plugin for OpenVoiceOS"
 readme = "README.md"
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
 ]
 dependencies = [
     "colorlog>=6.8.0",
-    "fastapi>=0.110.0", 
+    "fastapi>=0.110.0",
+    "ovos-plugin-manager>=2.1.0,<3.0.0",
     "ovos-workshop>=2.4.0",
     "pillow>=11.0.0",
     "pydantic>=2.7.0",
@@ -46,9 +50,21 @@ dependencies = [
     "websockets>=12.0",
 ]
 
+[project.optional-dependencies]
+test = [
+    "pytest",
+    # FastAPI's TestClient (Starlette) drives the ASGI app in-process so the
+    # end-to-end suite never binds a real TCP port; httpx is its transport.
+    # Starlette's TestClient builds on httpx.BaseTransport, which httpx 1.x removes.
+    "httpx>=0.27,<1.0",
+]
+
 [project.scripts]
 "pyhtmx-gui" = "pyhtmx_gui.bin.gui_cli:main"
 
+[project.entry-points."opm.gui_adapter"]
+ovos-gui-plugin-pyhtmx = "pyhtmx_gui.plugin:PyHTMXGUIPlugin"
+
 [project.urls]
-Homepage = "https://github.com/femelo/pyhtmx-gui-client"
-Issues = "https://github.com/femelo/pyhtmx-gui-client/issues"
+Homepage = "https://github.com/OpenVoiceOS/pyhtmx-gui-client"
+Issues = "https://github.com/OpenVoiceOS/pyhtmx-gui-client/issues"
