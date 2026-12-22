@@ -1,11 +1,11 @@
 from __future__ import annotations
-from typing import Any, Callable, cast, Dict, List, Optional, Mapping, Union
+from typing import Any, Callable, cast, Dict, List, Optional, Mapping, Tuple, Union
 from threading import Lock, Timer, Thread
 from enum import Enum
 import time
 from queue import Queue
 from .logger import logger
-from .types import EventType, StatusUtterance
+from .types import EventType, SPEC_TOPICS, StatusUtterance
 from .utils import calculate_duration, format_utterance, generate_split_utterance
 
 
@@ -22,6 +22,9 @@ RESET_EVENT_MAP: Dict[StatusEvent, EventType] = {
 }
 
 UNKNOWN_SKILL: str = "skill-ovos-fallback-unknown.openvoiceos"
+
+# ovos-gui forwards both names of one event within milliseconds
+SAME_EVENT_SECONDS: float = 1.0
 
 
 class StatusEventHandler:
@@ -144,16 +147,48 @@ class StatusHandler:
                 timeout=20.0,
             ),
         }
+        # Topic, utterance and time of the last event of each type
+        self._last_events: Dict[EventType, Tuple[str, Any, float]] = {}
+
+    def is_duplicate(
+        self: StatusHandler,
+        event_name: EventType,
+        topic: str,
+        utterance: Optional[Union[str, List[str]]],
+    ) -> bool:
+        """Tell if the last event was this one under its other topic.
+
+        With some ovos-bus-client versions, ovos-gui forwards one event under
+        both its legacy and its spec topic.
+        """
+        now: float = time.monotonic()
+        last_topic, last_utterance, last_time = self._last_events.get(
+            event_name, (topic, None, 0.0)
+        )
+        if (
+            topic != last_topic
+            and utterance == last_utterance
+            and now - last_time < SAME_EVENT_SECONDS
+        ):
+            return True
+        self._last_events[event_name] = (topic, utterance, now)
+        return False
 
     def process_event(
         self: StatusHandler,
-        event_name: EventType,
+        event_name: str,
         event_data: Mapping[str, Any],
     ) -> None:
+        topic: str = event_name
+        event_name = SPEC_TOPICS.get(topic, topic)
         # Collect utterance if any
         utterance: Optional[Union[str, List[str]]] = event_data.get(
             "utterance", None
         ) or event_data.get("utterances", None)
+        if utterance is None:
+            utterance = event_data.get("wake_word", None)
+        if self.is_duplicate(event_name, topic, utterance):
+            return
         if utterance is not None and event_name not in (
             EventType.WAKEWORD,
             EventType.UTTERANCE,

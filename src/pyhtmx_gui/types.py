@@ -52,6 +52,19 @@ class EventType(str, Enum):
     BLINK = "enclosure.eyes.blink"
 
 
+# OVOS spec topics for status events that also have a legacy topic
+SPEC_TOPICS: Dict[str, EventType] = {
+    "ovos.listener.wakeword": EventType.WAKEWORD,
+    "ovos.listener.record.started": EventType.RECORD_BEGIN,
+    "ovos.listener.record.ended": EventType.RECORD_END,
+    "ovos.utterance.handle": EventType.UTTERANCE,
+    "ovos.utterance.speak": EventType.SPEAK,
+    "ovos.audio.output.started": EventType.AUDIO_OUTPUT_START,
+    "ovos.audio.output.ended": EventType.AUDIO_OUTPUT_END,
+    "ovos.intent.unmatched": EventType.INTENT_FAILURE,
+}
+
+
 class Message(BaseModel):
     model_config = ConfigDict(strict=False, populate_by_name=False)
     type: MessageType
