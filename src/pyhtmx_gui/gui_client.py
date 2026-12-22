@@ -8,7 +8,7 @@ import traceback
 from websocket import WebSocket, create_connection
 from .logger import logger
 from .config import config_data
-from .types import MessageType, EventType, Message
+from .types import MessageType, EventType, Message, SPEC_TOPICS
 # from .utils import format_utterance
 from .gui_manager import GUIManager
 from .status_handler import StatusHandler
@@ -251,10 +251,12 @@ class GUIClient:
                 namespace=namespace,
                 id=page_index,
             )
-        elif namespace == "system" and event_name in set(EventType):
+        elif namespace == "system" and (
+            event_name in set(EventType) or event_name in SPEC_TOPICS
+        ):
             # Handle OVOS system event
             self._status_handler.process_event(
-                event_name=cast(EventType, event_name),
+                event_name=event_name,
                 event_data=parameters,
             )
         else:

@@ -16,12 +16,6 @@ with patch("websocket.create_connection", side_effect=ConnectionRefusedError):
     from pyhtmx_gui.gui_client import GUIClient, global_client
 from pyhtmx_gui.types import Message
 
-spec_name = pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="OpenVoiceOS/ovos-simple-listener#30",
-)
-
 LEGACY_WAKEWORD = {"utterance": "hey mycroft", "key_phrase": "hey_mycroft"}
 SPEC_WAKEWORD = {"wake_word": "hey mycroft", "lang": "en-US"}
 
@@ -90,7 +84,7 @@ def browser(monkeypatch):
 
 @pytest.mark.parametrize("event_name", [
     "recognizer_loop:utterance",
-    pytest.param("ovos.utterance.handle", marks=spec_name),
+    "ovos.utterance.handle",
 ])
 def test_utterance_is_shown(browser, event_name):
     browser.receive(event_name, {"utterances": ["what time is it"], "lang": "en-US"})
@@ -99,7 +93,7 @@ def test_utterance_is_shown(browser, event_name):
 
 @pytest.mark.parametrize("event_name, data", [
     ("recognizer_loop:wakeword", LEGACY_WAKEWORD),
-    pytest.param("ovos.listener.wakeword", SPEC_WAKEWORD, marks=spec_name),
+    ("ovos.listener.wakeword", SPEC_WAKEWORD),
 ])
 def test_wakeword_is_shown_and_starts_the_spinner(browser, event_name, data):
     browser.receive(event_name, data)
@@ -112,8 +106,8 @@ def test_wakeword_is_shown_and_starts_the_spinner(browser, event_name, data):
 @pytest.mark.parametrize("event_name, timeout", [
     ("recognizer_loop:audio_output_start", 60.0),
     ("recognizer_loop:audio_output_end", 10.0),
-    pytest.param("ovos.audio.output.started", 60.0, marks=spec_name),
-    pytest.param("ovos.audio.output.ended", 10.0, marks=spec_name),
+    ("ovos.audio.output.started", 60.0),
+    ("ovos.audio.output.ended", 10.0),
 ])
 def test_audio_output_postpones_the_spinner_fade_out(browser, event_name, timeout):
     browser.receive(event_name, {})
@@ -134,6 +128,33 @@ def test_wakeword_forwarded_under_both_names_is_shown_once(browser):
     browser.receive("recognizer_loop:wakeword", LEGACY_WAKEWORD)
     browser.receive("ovos.listener.wakeword", SPEC_WAKEWORD)
     assert browser.utterances() == ["Hey mycroft."]
+
+
+def test_same_utterance_under_the_other_name_later_is_shown_again(browser, monkeypatch):
+    browser.receive("recognizer_loop:utterance", {"utterances": ["yes"]})
+    now = time.monotonic()
+    monkeypatch.setattr(status_handler.time, "monotonic", lambda: now + 1.5)
+    browser.receive("ovos.utterance.handle", {"utterances": ["yes"]})
+    assert browser.utterances() == ["Yes.", "Yes."]
+
+
+def test_different_utterance_under_the_other_name_is_shown(browser):
+    browser.receive("recognizer_loop:utterance", {"utterances": ["yes"]})
+    browser.receive("ovos.utterance.handle", {"utterances": ["no"]})
+    assert browser.utterances() == ["Yes.", "No."]
+
+
+@pytest.mark.parametrize("event_name, data", [
+    ("ovos.listener.record.started", {}),
+    ("ovos.listener.record.ended", {}),
+    ("ovos.utterance.speak", {"utterance": "it is noon"}),
+    ("ovos.intent.unmatched", {"utterances": ["blah"]}),
+])
+def test_status_event_is_not_sent_to_the_active_page(browser, event_name, data):
+    with patch.object(browser.client._gui_manager, "update_state") as update_page:
+        browser.receive(event_name, data)
+    update_page.assert_not_called()
+    assert browser.utterances() == []
 
 
 def test_repeated_utterance_is_shown_each_time(browser):
