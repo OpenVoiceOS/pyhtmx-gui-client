@@ -24,7 +24,7 @@ The client reads one file, `config.toml`, from its own package directory. In a c
 
 The default `ovos-server-url` matches the `gui_websocket` settings of OpenVoiceOS: port `18181` and route `/gui`.
 
-The client removes a browser that sends no ping for `ping-period` plus three times `connection-check-wait`. With the defaults, this is 6.5 seconds.
+The client removes a browser when `ping-period` plus three times `connection-check-wait` pass after its last ping. With the defaults, this is 6.5 seconds. It does not remove a browser that closes before its first ping.
 
 ## The cache directory
 

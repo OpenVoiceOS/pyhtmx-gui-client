@@ -168,13 +168,20 @@ def interaction_table():
     compare("interaction fields", documented, source)
 
 
+def signature(function):
+    """Return the arguments of a method as the pages write them, without self."""
+    args = function.args.args[1:]
+    defaults = [None] * (len(args) - len(function.args.defaults)) + function.args.defaults
+    return [a.arg if d is None else f"{a.arg}={ast.unparse(d)}" for a, d in zip(args, defaults)]
+
+
 def method_table():
     renderer = node(tree("renderer.py"), ast.ClassDef, "Renderer")
-    methods = {f.name: [a.arg for a in f.args.args[1:]] for f in renderer.body if isinstance(f, ast.FunctionDef)}
+    methods = {f.name: signature(f) for f in renderer.body if isinstance(f, ast.FunctionDef)}
     documented = {}
     for row in rows("docs/pages.md", "Method", "Effect"):
         name, args = bare(row[0]).rstrip(")").split("(")
-        documented[name] = [a.strip().removesuffix("=None") for a in args.split(",") if a.strip()]
+        documented[name] = [a.strip() for a in args.split(",") if a.strip()]
     compare("callback methods", documented, {n: methods.get(n) for n in documented})
 
 

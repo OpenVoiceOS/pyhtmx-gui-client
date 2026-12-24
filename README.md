@@ -48,7 +48,7 @@ The web server asks for no password. Keep the host at `127.0.0.1`, unless you tr
 
 ## Limits
 
-- A released `ovos-gui` gives the client no path to a `py-htmx` page file. Thus each skill page shows `Not Implemented`.
+- A released `ovos-gui` gives the client no path to a `py-htmx` page file. Thus a page that a skill opens after the client connects appears as `Not Implemented`. A page with a `qt5` file that is open when the client connects does not appear.
 - `ovos-gui` 1.6.0a1 and later releases have no GUI websocket, so the client cannot connect to them.
 - With `ovos-gui` up to 1.5.4a1, the status bar does not show the words of the assistant.
 

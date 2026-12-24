@@ -36,7 +36,7 @@ These conditions apply:
 
 The client cuts a long text into parts of 60 characters at most and shows one part after the other. It clears the text 6 seconds after the last part appears.
 
-A timer hides the spinner. These events start the timer again.
+A timer hides the spinner. These events start the timer again. An event that has an `exception` field, or the `skill_id` `skill-ovos-fallback-unknown.openvoiceos`, does not start it. An event other than the wake word that has an `utterance` or `utterances` field does not start it.
 
 | Event | Seconds until the spinner hides |
 |---|---|
@@ -54,7 +54,7 @@ A timer hides the spinner. These events start the timer again.
 
 When a page has no file path, the client shows a fallback page. This page has the title `Not Implemented`, the text `Page for <skill> not received.` and a `Back to Home` button. `<skill>` is the part of the skill ID before the first dot.
 
-A released `ovos-gui` gives no file path for a `py-htmx` page. `ovos-gui` adds the extension `qml` to a page name for `qt5` and `qt6`, and an empty extension for each other framework. It thus looks for a file named `<page>.`, not `<page>.py`. A page that a skill shows while the client is connected thus appears as the fallback page.
+A released `ovos-gui` gives no file path for a `py-htmx` page. `ovos-gui` adds the extension `qml` to a page name for `qt5` and `qt6`, and an empty extension for each other framework. It thus looks for a file named `<page>.`, not `<page>.py`. A page that a skill opens while the client is connected thus appears as the fallback page. For a page that is open when the client connects, `ovos-gui` sends the path of its `qt5` file, if the skill has one. The client cannot load a `.qml` file. It logs `Error processing message` and does not show the page.
 
 ## GUI websocket messages
 

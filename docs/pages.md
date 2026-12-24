@@ -9,7 +9,7 @@ see: screen.md, http.md
 
 This page tells a skill author how to write a page that this client can load.
 
-Read the [limits](../README.md#limits) first. A released `ovos-gui` does not give the client the path of a page file.
+Read the [limits](../README.md#limits) first. A released `ovos-gui` does not give the client the path of a `py-htmx` page file.
 
 ## Where the files go
 
@@ -75,7 +75,7 @@ A `Control` calls a function when the browser fires an event. `event` is an HTMX
         )
 ```
 
-Set `context` to `"global"`. A control with `context="local"` does not work, because the server does not get the element that the callback returns.
+Set `context` to `"global"`. A control with `context="local"` does not work. The client writes the target ID in `hx-target` without `#`. The browser thus finds no target element and does not send the event. A local control with no `target` also stops the page from loading.
 
 ## Actions in a callback
 
@@ -83,14 +83,14 @@ The client calls `callback(page, event)`. The first argument gives these methods
 
 | Method | Effect |
 |---|---|
-| `show(namespace, page_id)` | Shows a page |
+| `show(namespace=None, page_id=None)` | Shows a page |
 | `show_next()` | Shows the next page of the skill |
 | `show_previous()` | Shows the previous page of the skill |
 | `close(namespace=None, page_id=None)` | Shows the skill that was in front before. With one skill only, the screen does not change |
 | `close_page(namespace=None, page_id=None)` | Goes back to the page that the skill showed before |
 | `open_dialog(dialog_id)` | Opens a widget of type `WidgetType.DIALOG` over the page |
 | `close_dialog(dialog_id=None)` | Closes the dialog |
-| `send_event_to_ovos(namespace, ovos_event, data)` | Sends an event to `ovos-gui` |
+| `send_event_to_ovos(namespace, ovos_event, data=None)` | Sends an event to `ovos-gui` |
 | `send_utterance_to_ovos(utterance)` | Sends an utterance event to `ovos-gui` |
 
 `ovos-gui` up to 1.5.4a1 emits an event of the client on the bus as `<namespace>.<event_name>`, with no data. Thus `send_utterance_to_ovos` does not give a command to the assistant.
