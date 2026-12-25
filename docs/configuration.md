@@ -36,7 +36,7 @@ The directory in `cache-dir` must exist at start. If it does not, the client sto
 |---|---|
 | `Connected to ovos-gui websocket` | The client has its connection to `ovos-gui` |
 | `Error connecting to ovos-gui` | `ovos-gui` does not answer at `ovos-server-url` |
-| `PyHTMX GUI started...` | The web server runs |
+| `PyHTMX GUI started...` | The web server opens its port next. If the client then stops with an error, the server cannot use the address or the port |
 | `Session opened` | A browser opened the screen |
 | `Session closed` | A browser stopped its pings |
 

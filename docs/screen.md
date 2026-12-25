@@ -29,9 +29,9 @@ The status bar is at the top of the screen. It shows your words, the words of th
 
 These conditions apply:
 
-- The wake word changes the bar only when the event has an `utterance` field.
+- The wake word shows its text only when the event has an `utterance` or `utterances` field. Such a field also makes the spinner `visible`.
 - An event with an `utterance` or `utterances` field changes the bar only for the first three events of the table. Thus `complete_intent_failure` shows no failure when it has such a field.
-- The events `mycroft.skill.handler.start`, `mycroft.skill.handler.complete`, `ovos.utterance.handled` and `ovos.utterance.cancelled` show a failure when they have an `exception` field. The same applies when the `skill_id` is `skill-ovos-fallback-unknown.openvoiceos`.
+- The events `recognizer_loop:wakeword`, `recognizer_loop:audio_output_start`, `recognizer_loop:audio_output_end`, `mycroft.skill.handler.start`, `mycroft.skill.handler.complete`, `ovos.utterance.handled` and `ovos.utterance.cancelled` show a failure when they have an `exception` field. The same applies when the `skill_id` is `skill-ovos-fallback-unknown.openvoiceos`.
 - `ovos-gui` up to 1.5.4a1 does not forward `recognizer_loop:utterance_start`. It forwards `speak`, which the client ignores. Thus the bar shows no words of the assistant.
 
 The client cuts a long text into parts of 60 characters at most and shows one part after the other. It clears the text 6 seconds after the last part appears.

@@ -125,8 +125,19 @@ def status_tables():
     }
     compare("spinner states", documented, spinner)
 
-    timeouts = {}
     process = node(tree("status_handler.py"), ast.FunctionDef, "process_event")
+    # the events whose "utterance" field process_event reads
+    with_text = next(
+        n for n in ast.walk(process)
+        if isinstance(n, ast.Compare) and isinstance(n.ops[0], ast.NotIn)
+    )
+    compare(
+        "text events",
+        [bare(r[0]) for r in rows("docs/screen.md", "Event", "Spinner state", "Effect") if r[1] == "-"],
+        [e for e in event_names(with_text, events) if e not in spinner],
+    )
+
+    timeouts = {}
     for n in ast.walk(process):
         if isinstance(n, ast.If) and isinstance(n.body[0], ast.Assign) \
                 and ast.unparse(n.body[0].targets[0]) == "timeout":
