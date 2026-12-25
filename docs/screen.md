@@ -1,7 +1,7 @@
 # What the screen shows
 <!-- agent-hint
 covers: The status bar, the skill pages and the GUI websocket messages of the client.
-source: src/pyhtmx_gui/gui_client.py, src/pyhtmx_gui/status_handler.py, src/pyhtmx_gui/status_bar.py, src/pyhtmx_gui/types.py, src/pyhtmx_gui/gui_manager.py, src/pyhtmx_gui/utils.py
+source: src/pyhtmx_gui/gui_client.py, src/pyhtmx_gui/status_handler.py, src/pyhtmx_gui/status_bar.py, src/pyhtmx_gui/types.py, src/pyhtmx_gui/gui_manager.py, src/pyhtmx_gui/utils.py, src/pyhtmx_gui/not_implemented_page.py
 generated: no
 verify: python3 docs/check_examples.py
 see: pages.md, configuration.md
@@ -52,7 +52,9 @@ A timer hides the spinner. These events start the timer again. An event that has
 
 `ovos-gui` sends a list of pages for each skill, with a file path for each page. The client loads each file as Python code and builds the page. It shows a page when `ovos-gui` gives that page the focus. It shows the first page immediately when one skill only is on the screen list.
 
-When a page has no file path, the client shows a fallback page. This page has the title `Not Implemented`, the text `Page for <skill> not received.` and a `Back to Home` button. `<skill>` is the part of the skill ID before the first dot.
+When a page has no file path, the client shows a fallback page. This page opens with the title `Not Implemented`, the text `Page for <skill> not received.` and a `Back to Home` button. `<skill>` is the part of the skill ID before the first dot.
+
+After the fallback page appears, the skill values `title` and `text` can change it. A change of `title` replaces the title. A change of `text` puts the value before the `Page for` text, which stays.
 
 A released `ovos-gui` gives no file path for a `py-htmx` page. `ovos-gui` adds the extension `qml` to a page name for `qt5` and `qt6`, and an empty extension for each other framework. It thus looks for a file named `<page>.`, not `<page>.py`. A page that a skill opens while the client is connected thus appears as the fallback page. For a page that is open when the client connects, `ovos-gui` sends the path of its `qt5` file, if the skill has one. The client cannot load a `.qml` file. It logs `Error processing message` and does not show the page.
 
